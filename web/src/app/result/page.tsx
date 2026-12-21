@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { SourceNote } from "@/components/SourceNote";
+import { CrowdTap } from "@/components/CrowdTap";
 import { getTraffic } from "@/lib/data";
 import { BUFFER_MIN, compute, MODES, parseInputs } from "@/lib/calc";
 import { LEVEL_TEXT, type Level } from "@/lib/types";
@@ -28,19 +29,23 @@ export default function ResultPage(props: PageProps<"/result">) {
   );
 }
 
+function EmptyInput() {
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-5">
+      <p className="text-[16px]">먼저 홈에서 도착 시각을 넣어 주세요.</p>
+      <Link href="/" className={`${btn} mt-4`}>홈으로</Link>
+    </div>
+  );
+}
+
 async function ResultBody({ searchParams }: Pick<PageProps<"/result">, "searchParams">) {
   const inp = parseInputs(await searchParams);
-  if (!inp) {
-    return (
-      <div className="rounded-2xl border border-line bg-surface p-5">
-        <p className="text-[16px]">먼저 홈에서 도착 시각을 넣어 주세요.</p>
-        <Link href="/" className={`${btn} mt-4`}>홈으로</Link>
-      </div>
-    );
-  }
+  if (!inp) return <EmptyInput />;
 
   const data = await getTraffic();
   const place = data?.intersections.find((i) => i.id === inp.ix);
+  // B1: 데이터는 읽었는데 그런 교차로가 없으면 입력 문제로 안내한다
+  if (data && !place) return <EmptyInput />;
   const r = data && place ? compute(inp, data.rows) : null;
   if (!data || !place || !r || !r.hasData) {
     return (
@@ -58,7 +63,10 @@ async function ResultBody({ searchParams }: Pick<PageProps<"/result">, "searchPa
           {place.label} · {MODES[inp.mode]} {inp.minutes}분 · {inp.arrive} 도착
         </p>
         <p className="mt-2 text-[14px] text-muted">추천 출발 시각</p>
-        <p className="mt-1 text-5xl font-bold tracking-tight">{r.depart}</p>
+        <p className="mt-1 text-5xl font-bold tracking-tight">
+          {r.prevDay ? <span className="mr-2 align-middle text-2xl">전날</span> : null}
+          {r.depart}
+        </p>
         <p className="mt-1 text-[13px] text-muted">도착 {inp.arrive} − 소요 {inp.minutes}분 − 여유 {BUFFER_MIN}분</p>
         <p className="mt-4 flex items-center gap-2 text-[16px]">
           {hh(r.hour)} 혼잡 단계
@@ -88,6 +96,8 @@ async function ResultBody({ searchParams }: Pick<PageProps<"/result">, "searchPa
       <p className="mt-4 rounded-lg border border-line p-3 text-[14px]">
         교통량 참고용입니다. 한산하다고 안전한 것은 아닙니다. 사고다발 지점은 아래에서 따로 확인하세요.
       </p>
+
+      <CrowdTap ix={place.id} place={place.label} />
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Link href={`/graph?ix=${inp.ix}&h=${r.hour}`} className={btn}>그래프로 보기</Link>

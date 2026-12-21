@@ -1,10 +1,15 @@
 import { PageHeader } from "@/components/PageHeader";
+import { StaleBadge } from "@/components/StaleBadge";
+import { getSources } from "@/lib/data";
 
-/* S5 안내: 하는 일·하지 않는 일, 출처, 계산 방법, 도움 받을 곳, 개인정보 */
+/* S5 안내: 하는 일·하지 않는 일, 출처(N1 갱신일·누락), 계산 방법, 공사 소식(N2), 도움 받을 곳, 개인정보 */
 const card = "rounded-xl border border-line bg-surface p-4";
 const ext = "text-accent underline underline-offset-4";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const src = await getSources();
+  const t = src?.find((s) => s.id === 1);
+  const h = src?.find((s) => s.id === 2);
   return (
     <>
       <PageHeader title="안내" />
@@ -26,17 +31,39 @@ export default function AboutPage() {
               <a className={ext} href="https://its.cheonan.go.kr/stat/sis-stat.do" target="_blank" rel="noopener noreferrer">
                 천안시 교통정보센터 스마트교차로 통계
               </a>{" "}
-              (2026-11-21~12-20 평일 평균)
+              ({t?.period ?? "2026-11-21~12-20 평일 평균"})
+              <br />
+              {t ? <>마지막 갱신 {t.updated_at}<StaleBadge updated={t.updated_at} /></> : "갱신일을 불러오지 못했어요."}
+              <br />
+              빠진 날: 2026-11-27(모든 교차로 기록 0, 결측으로 보고 평균에서 뺌) · 주말 제외 · 보행자·자전거 포함 여부는 확인 필요
             </li>
             <li>
               사고다발:{" "}
               <a className={ext} href="https://www.data.go.kr/data/15029185/standard.do" target="_blank" rel="noopener noreferrer">
                 도로교통공단 전국교통사고다발지역표준데이터
               </a>{" "}
-              (기준일 2025-09-24)
+              ({h?.period ?? "기준일 2025-09-24"})
+              <br />
+              {h ? <>마지막 갱신 {h.updated_at} · 연 1회 갱신</> : "갱신일을 불러오지 못했어요."}
+              <br />
+              노인·어린이·스쿨존·자전거 유형만 들어 있는 자료입니다.
             </li>
-            <li>마지막 갱신 2026-12-21</li>
           </ul>
+        </section>
+
+        <section className={card}>
+          <h2 className="font-bold">공사 구간 소식</h2>
+          <p className="mt-1 text-muted">
+            불당대로 일부 구간 차로 통제 관련 보도입니다. 일정은 바뀔 수 있으니 원문과 천안시 공지를 확인하세요.
+          </p>
+          <a
+            className={`${ext} mt-2 inline-block`}
+            href="https://www.kukinews.com/article/view/kuk202604060103"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            쿠키뉴스 기사 원문 보기
+          </a>
         </section>
 
         <section className={card}>
@@ -64,6 +91,9 @@ export default function AboutPage() {
         <section className={card}>
           <h2 className="font-bold">개인정보</h2>
           <p className="mt-1 text-muted">위치를 묻지 않고, 입력값은 이 휴대폰에만 저장합니다.</p>
+          <p className="mt-1 text-muted">
+            &quot;지금 어땠나요&quot; 버튼은 교차로와 붐빔 정도(3가지)만 보내고, 30분 뒤 자동으로 지웁니다. 글은 받지 않습니다.
+          </p>
         </section>
       </main>
     </>

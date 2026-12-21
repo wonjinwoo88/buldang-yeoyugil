@@ -1,7 +1,15 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { supabase } from "./supabase";
-import type { HourRow, Hotspot, Intersection } from "./types";
+import type { HourRow, Hotspot, Intersection, Source } from "./types";
+
+/** N1: 출처별 기간·마지막 갱신일 (id 1 교통량, 2 사고다발) */
+export async function getSources(): Promise<Source[] | null> {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await supabase.from("data_sources").select("id,name,period,updated_at").order("id");
+  return error || !data?.length ? null : (data as Source[]);
+}
 
 /*
  * 공공데이터는 운영자가 30일마다 손으로 갱신하므로 하루 단위로 캐시한다.

@@ -8,4 +8,8 @@ export type Hotspot = {
   accidents: number; casualties: number; lat: number; lng: number; base_date: string;
 };
 
+export type Source = { id: number; name: string; period: string; updated_at: string };
+export type Feeling = "busy" | "normal" | "calm";
+export type CrowdCounts = Record<Feeling, number>;
+
 export const LEVEL_TEXT: Record<Level, string> = { many: "많음", normal: "보통", few: "적음" };

@@ -72,5 +72,7 @@ export function compute(inp: Inputs, rows: HourRow[]) {
   // 출발 시각이 든 시간대와 그 앞 2시간(자정 이전으로는 넘어가지 않음) 중 낮은 순 3개
   const candidates = [hour - 2, hour - 1, hour].filter((h) => h >= 0).map(slot);
   const calm = [...candidates].sort((a, b) => a.total - b.total || a.hour - b.hour).slice(0, 3);
-  return { depart: toHHMM(depart), hour, now: slot(hour), calm, hasData: peak > 0 };
+  // 도착 시각에서 빼다가 자정을 넘으면 전날 출발 (B2)
+  const prevDay = toMin(inp.arrive) - inp.minutes - BUFFER_MIN < 0;
+  return { depart: toHHMM(depart), prevDay, hour, now: slot(hour), calm, hasData: peak > 0 };
 }
